@@ -11,6 +11,9 @@
     See LICENSE for copyright attribution and licensing information.
 ]]--
 
+--util.PrecacheSound("otterjailbreak/gangwarday.wav")
+
+--[[
 JB:RegisterScriptday("GangWarDay", {
     Name = "Gang War Day",
     Description = "Prisoners and guards are now the Bloods and Crips. Each team will have Mac 10s, USPs, and knives to fight each other with.",
@@ -43,3 +46,4 @@ JB:RegisterScriptday("GangWarDay", {
         return "Draw"
     end
 })
+]]--
