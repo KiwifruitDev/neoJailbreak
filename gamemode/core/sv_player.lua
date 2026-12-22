@@ -114,12 +114,10 @@ hook.Add("WeaponEquip", "JB.WeaponEquip.AutoSelect", function(weapon, ply)
 end)
 
 JB.Gamemode.PlayerShouldTakeDamage = function(_, a, b)
-    if IsValid(a) and IsValid(b) then
-        local aIsCombatant = a:IsPlayer()
-        local bIsCombatant = b:IsPlayer()
+    if IsValid(a) and IsValid(b) and a:IsPlayer() and b:IsPlayer() then
         local aTeam = a:Team()
         local bTeam = b:Team()
-        if aIsCombatant and bIsCombatant and aTeam == bTeam and (JB.State == STATE_SETUP or JB.State == STATE_PLAYING or JB.State == STATE_LASTREQUEST) then
+        if aTeam == bTeam and (JB.State == STATE_SETUP or JB.State == STATE_PLAYING or JB.State == STATE_LASTREQUEST) then
             if aTeam == TEAM_PRISONER then
                 return IsValid(JB.TRANSMITTER) and JB.TRANSMITTER:GetJBWarden_PVPDamage()
             elseif aTeam == TEAM_GUARD then
