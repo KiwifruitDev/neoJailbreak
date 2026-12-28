@@ -167,7 +167,6 @@ end
 JB.ThisRound = {}
 local randomWeapons = {{"Mac 10", 75, "weapon_jb_mac10", 1}, {"Knife", 10, "weapon_jb_knife", 3}, {"Glock", 35, "weapon_jb_glock", 2}, {"AWP", 45, "weapon_jb_awp", 1}, {"AK-47", 50, "weapon_jb_ak47", 1}, {"FAMAS", 45, "weapon_jb_famas", 1}}
 __roundweapon = {"Mac 10", 75, "weapon_jb_mac10", 1}
-local wantStartup = false
 local function disableMapWeaponMotion()
     for _, weapon in ipairs(ents.GetAll()) do
         if weapon:IsWeapon() and weapon:MapCreationID() >= 0 then
@@ -296,7 +295,7 @@ if CLIENT then
     end)
 elseif SERVER then
     timer.Create("JBRoundEndLogic", 1, 0, function()
-        if JB.State == STATE_IDLE and wantStartup and #JB:GetTeamPlayers(TEAM_GUARD) >= 1 and #JB:GetTeamPlayers(TEAM_PRISONER) >= 1 then
+        if IsValid(JB:GetTransmitter()) and JB.State == STATE_IDLE and #JB:GetTeamPlayers(TEAM_GUARD) >= 1 and #JB:GetTeamPlayers(TEAM_PRISONER) >= 1 then
             JB:DebugPrint("State is currently idle, but people have joined Starting round 1.")
             JB:NewRound()
         end
@@ -337,9 +336,6 @@ hook.Add("InitPostEntity", "JB.InitPostEntity.SpawnStateTransmit", function()
         JB.TRANSMITTER = ents.Create("jb_transmitter_state")
         JB.TRANSMITTER:Spawn()
         JB.TRANSMITTER:Activate()
-        chainState(STATE_IDLE, tonumber(JB.Config.joinTime), function()
-            wantStartup = true -- request a startup.
-        end)
     elseif CLIENT then
         timer.Simple(0, function()
             notification.AddLegacy("Welcome to Jail Break 7", NOTIFY_GENERIC)
