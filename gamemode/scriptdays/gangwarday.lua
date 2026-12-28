@@ -11,7 +11,7 @@
     See LICENSE for copyright attribution and licensing information.
 ]]--
 
---util.PrecacheSound("otterjailbreak/gangwarday.wav")
+--util.PrecacheSound("kiwifruitdev/neojailbreak/sfx/gangwarday.wav")
 
 --[[
 JB:RegisterScriptday("GangWarDay", {
@@ -21,7 +21,7 @@ JB:RegisterScriptday("GangWarDay", {
     Start = function()
         JB:BroadcastNotification("The warden has initiated Gang War Day!")
         for _, ply in ipairs(player.GetAll()) do
-            ply:PlayClientSound("#otterjailbreak/gangwarday.wav")
+            ply:PlayClientSound("#kiwifruitdev/neojailbreak/sfx/gangwarday.wav")
             ply:StripWeapons()
             ply:Give("weapon_jb_fists")
             ply:Give("weapon_jb_knife")

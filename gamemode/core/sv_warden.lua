@@ -19,7 +19,7 @@ function JB:ClaimWarden(p, automatic)
     end
 
     for _, ply in ipairs(player.GetAll()) do
-        ply:PlayClientSound("otterjailbreak/lc_spawncount.mp3")
+        ply:PlayClientSound("kiwifruitdev/neojailbreak/sfx/spawn_guard_as_warden.mp3")
     end
 
     p:AddWardenStatus()

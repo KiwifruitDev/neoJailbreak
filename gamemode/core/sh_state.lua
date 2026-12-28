@@ -246,10 +246,10 @@ function JB:NewRound(rounds_passed)
     elseif CLIENT and IsValid(LocalPlayer()) then
         notification.AddLegacy("Round " .. rounds_passed, NOTIFY_GENERIC)
         if LocalPlayer():Team() == 1 then
-            surface.PlaySound("otterjailbreak/lc_spawndragon.mp3")
+            surface.PlaySound("kiwifruitdev/neojailbreak/sfx/spawn_prisoner.mp3")
         elseif LocalPlayer():Team() == 2 then
             notification.AddLegacy("Press F4 to claim warden")
-            surface.PlaySound("otterjailbreak/lc_spawnbaron.mp3")
+            surface.PlaySound("kiwifruitdev/neojailbreak/sfx/spawn_guard_will_become_warden_next_round.mp3")
         end
 
         LocalPlayer():ConCommand("-voicerecord")
@@ -282,9 +282,9 @@ function JB:EndRound(winner)
         if IsValid(LocalPlayer()) then
             --LocalPlayer():ConCommand("stopsound")
             if winner == TEAM_PRISONER then
-                surface.PlaySound("otterjailbreak/lc_dragonwin.mp3")
+                surface.PlaySound("kiwifruitdev/neojailbreak/sfx/win_prisoners.mp3")
             elseif winner == TEAM_GUARD then
-                surface.PlaySound("otterjailbreak/lc_knightwin.mp3")
+                surface.PlaySound("kiwifruitdev/neojailbreak/sfx/win_guards.mp3")
             else
                 surface.PlaySound("music/trombonetauntv2.mp3")
             end
