@@ -36,6 +36,7 @@ SWEP.Primary.Delay = 1.1
 SWEP.Primary.DefaultClip = 30
 SWEP.Primary.Automatic = false
 SWEP.Primary.Ammo = "smg1"
+SWEP.IsSniper = true
 SWEP.Secondary.Automatic = false
 SWEP.Secondary.ClipSize = -1
 SWEP.Secondary.DefaultClip = -1

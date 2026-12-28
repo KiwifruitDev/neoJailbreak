@@ -259,12 +259,9 @@ JB.Gamemode.PlayerDeath = function(_, victim, weapon, killer)
 end
 
 JB.Gamemode.ScalePlayerDamage = function(_, _, hitgroup, dmginfo)
-    if hitgroup == HITGROUP_HEAD then
+    local inflictor = dmginfo:GetInflictor()
+    if IsValid(inflictor) and inflictor.IsSniper and hitgroup == HITGROUP_HEAD then
         dmginfo:ScaleDamage(3)
-    elseif hitgroup == HITGROUP_LEFTARM or hitgroup == HITGROUP_RIGHTARM then
-        dmginfo:ScaleDamage(0.8)
-    elseif hitgroup == HITGROUP_LEFTLEG or hitgroup == HITGROUP_RIGHTLEG then
-        dmginfo:ScaleDamage(0.4)
     end
 end
 
