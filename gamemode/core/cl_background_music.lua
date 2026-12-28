@@ -13,11 +13,22 @@ local channel
 local pendingTrack
 local requestID = 0
 
+local function getMusicVolume()
+    local musicVolume = GetConVar("snd_musicvolume")
+    return musicVolume and musicVolume:GetFloat() or 1
+end
+
 local function stopChannel()
     timer.Remove(loopTimer)
     if IsValid(channel) then channel:Stop() end
     channel = nil
 end
+
+cvars.AddChangeCallback("snd_musicvolume", function(_, _, newValue)
+    if IsValid(channel) then
+        channel:SetVolume(math.Clamp(tonumber(newValue) or 1, 0, 1))
+    end
+end, "JB.BackgroundMusic.Volume")
 
 function music:Play(trackID)
     local track = tracks[trackID]
@@ -57,6 +68,7 @@ function music:Play(trackID)
             return
         end
 
+        channel:SetVolume(getMusicVolume())
         channel:Play()
         timer.Create(loopTimer, length, 0, function()
             if thisRequest ~= requestID or self.CurrentTrack ~= trackID or not IsValid(channel) then
