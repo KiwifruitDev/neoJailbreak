@@ -114,8 +114,8 @@ concommand.Add("jb_admin_spawn", function(p, _, a)
         adminSpawn(p, "prop_physics_multiplayer", "models/props_trainstation/TrackSign02.mdl")
     elseif opt == "AmmoBox" then
         adminSpawn(p, "jb_ammobox")
-    elseif opt == "Dickhead" then
-        adminSpawn(p, "jb_detective_dickhead")
+    elseif opt == "Detective" then
+        adminSpawn(p, "jb_detective")
     end
 end)
 

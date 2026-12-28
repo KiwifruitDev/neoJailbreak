@@ -83,7 +83,7 @@ function JB.MENU_SPAWNMENU()
         createSpawnMenuEntry("Crate", "Crate", Material("icon16/box.png"))
         createSpawnMenuEntry("Blockade", "Blockade", Material("icon16/cancel.png"))
         createSpawnMenuEntry("Ammo Box", "AmmoBox", Material("icon16/basket.png"))
-        createSpawnMenuEntry("Detective Dickhead", "Dickhead", Material("icon16/gun.png"))
+        createSpawnMenuEntry("Detective", "Detective", Material("icon16/gun.png"))
         frame:Center()
         frame:MakePopup()
     end

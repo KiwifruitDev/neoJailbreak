@@ -17,7 +17,7 @@ local randomHealed = {"All patched up and ready to go!", "Thank you for doing bu
 function JB.MENU_HEAL()
     if IsValid(frame) then frame:Remove() end
     frame = vgui.Create("JB.Frame")
-    frame:SetTitle("Detective Dickhead")
+    frame:SetTitle("The Detective")
     local yBottom = 30
     frame:SetWide(500)
     local lbl = Label("Purchase 100% Health/Armor for 15 Pennies?", frame)

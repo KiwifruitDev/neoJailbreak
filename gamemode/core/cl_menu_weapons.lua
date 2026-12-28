@@ -21,7 +21,7 @@ function JB.MENU_GUNMENU()
     end)
 
     frame = vgui.Create("JB.Frame")
-    frame:SetTitle("Detective Dickhead")
+    frame:SetTitle("The Detective")
     local yBottom = 30
     frame:SetWide(500)
     local lbl = Label("Purchase " .. __roundweapon[1] .. " for " .. __roundweapon[2] .. " Pennies?", frame)

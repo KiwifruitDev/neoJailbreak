@@ -227,7 +227,7 @@ function JB:NewRound(rounds_passed)
         JB:BalanceTeams()
         JB.Util.iterate(player.GetAll()):SetRebel(false):Spawn()
         timer.Simple(1, function() JB.Util.iterate(player.GetAll()):Freeze(false) end)
-        local detective = ents.Create("jb_detective_dickhead")
+        local detective = ents.Create("jb_detective")
         if game.GetMap() == "jb_new_summer_v2" then
             detective:SetPos(Vector(732.234192, 818.257446, -50.614017))
             detective:SetAngles(Angle(-0.605, -56.848, -1.069))
