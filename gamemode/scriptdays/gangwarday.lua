@@ -11,9 +11,8 @@
     See LICENSE for copyright attribution and licensing information.
 ]]--
 
---util.PrecacheSound("kiwifruitdev/neojailbreak/sfx/gangwarday.wav")
+util.PrecacheSound("kiwifruitdev/neojailbreak/music/scriptdays/gangwarday.wav")
 
---[[
 JB:RegisterScriptday("GangWarDay", {
     Name = "Gang War Day",
     Description = "Prisoners and guards are now the Bloods and Crips. Each team will have Mac 10s, USPs, and knives to fight each other with.",
@@ -21,7 +20,7 @@ JB:RegisterScriptday("GangWarDay", {
     Start = function()
         JB:BroadcastNotification("The warden has initiated Gang War Day!")
         for _, ply in ipairs(player.GetAll()) do
-            ply:PlayClientSound("#kiwifruitdev/neojailbreak/sfx/gangwarday.wav")
+            ply:PlayClientSound("#kiwifruitdev/neojailbreak/music/scriptdays/gangwarday.wav")
             ply:StripWeapons()
             ply:Give("weapon_jb_fists")
             ply:Give("weapon_jb_knife")
@@ -46,4 +45,3 @@ JB:RegisterScriptday("GangWarDay", {
         return "Draw"
     end
 })
-]]--
