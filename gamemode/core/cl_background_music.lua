@@ -6,6 +6,7 @@
 
 local tracks = {}
 local loopTimer = "JB.BackgroundMusic.Loop"
+local initialLoopTimer = loopTimer .. ".Initial"
 local music = {
     CurrentTrack = nil
 }
@@ -20,6 +21,7 @@ end
 
 local function stopChannel()
     timer.Remove(loopTimer)
+    timer.Remove(initialLoopTimer)
     if IsValid(channel) then channel:Stop() end
     channel = nil
 end
@@ -67,17 +69,33 @@ function music:Play(trackID)
             self.CurrentTrack = nil
             return
         end
+        local loopStart = track.loopStart or 0
+        if not isnumber(loopStart) or loopStart < 0 or loopStart >= length then
+            ErrorNoHalt("[JB] Invalid background music loop start for '" .. trackID .. "'\n")
+            stopChannel()
+            self.CurrentTrack = nil
+            return
+        end
 
         channel:SetVolume(getMusicVolume())
+        channel:SetTime(0)
         channel:Play()
-        timer.Create(loopTimer, length, 0, function()
+
+        local function startLoop()
             if thisRequest ~= requestID or self.CurrentTrack ~= trackID or not IsValid(channel) then
                 timer.Remove(loopTimer)
-                return
+                timer.Remove(initialLoopTimer)
+                return false
             end
 
-            channel:SetTime(0)
+            channel:SetTime(loopStart)
             channel:Play()
+            return true
+        end
+
+        timer.Create(initialLoopTimer, length, 1, function()
+            if not startLoop() then return end
+            timer.Create(loopTimer, length - loopStart, 0, startLoop)
         end)
     end)
 

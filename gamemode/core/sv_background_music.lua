@@ -13,17 +13,20 @@ util.AddNetworkString("JB.BackgroundMusic.RequestTracks")
 util.AddNetworkString("JB.BackgroundMusic.Play")
 util.AddNetworkString("JB.BackgroundMusic.Stop")
 
-function JB:RegisterBackgroundMusic(trackID, path, priority, length)
+function JB:RegisterBackgroundMusic(trackID, path, priority, length, loopStart)
     assert(isstring(trackID) and trackID ~= "", "Background music ID must be a non-empty string")
     assert(isstring(path) and path ~= "", "Background music path must be a non-empty string")
     assert(isnumber(priority) and priority >= 0, "Background music priority must be a non-negative number")
     assert(isnumber(length) and length > 0, "Background music length must be positive")
+    if loopStart == nil then loopStart = 0 end
+    assert(isnumber(loopStart) and loopStart >= 0 and loopStart < length, "Background music loop start must be non-negative and shorter than the track")
     assert(not tracks[trackID], "Duplicate background music ID: " .. trackID)
 
     local track = {
         path = path,
         priority = priority,
-        length = length
+        length = length,
+        loopStart = loopStart
     }
     tracks[trackID] = track
 
@@ -69,7 +72,7 @@ net.Receive("JB.BackgroundMusic.RequestTracks", function(_, ply)
 end)
 
 JB:RegisterBackgroundMusic("waitingforplayers", "sound/kiwifruitdev/neojailbreak/music/waitingforplayers.mp3", 2, 96)
-JB:RegisterBackgroundMusic("dead01", "sound/kiwifruitdev/neojailbreak/music/dead01.mp3", 5, 46.333333)
-JB:RegisterBackgroundMusic("dead02", "sound/kiwifruitdev/neojailbreak/music/dead02.mp3", 5, 42)
+JB:RegisterBackgroundMusic("dead01", "sound/kiwifruitdev/neojailbreak/music/dead01.mp3", 5, 46.333333, 1)
+JB:RegisterBackgroundMusic("dead02", "sound/kiwifruitdev/neojailbreak/music/dead02.mp3", 5, 42, 5)
 JB:RegisterBackgroundMusic("dead03", "sound/kiwifruitdev/neojailbreak/music/dead03.mp3", 5, 74.181837)
 JB:RegisterBackgroundMusic("dead04", "sound/kiwifruitdev/neojailbreak/music/dead04.mp3", 5, 106.666667)

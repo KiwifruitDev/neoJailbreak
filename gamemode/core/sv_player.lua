@@ -162,7 +162,9 @@ end
 
 JB.Gamemode.IsSpawnpointSuitable = function() return true end
 JB.Gamemode.PlayerDeath = function(_, victim, weapon, killer)
-    playPlayerDeathMusic(victim)
+    timer.Simple(0.5, function()
+        playPlayerDeathMusic(victim)
+    end)
     local killerIsPlayer = IsValid(killer) and killer:IsPlayer()
     victim:StripWeapons()
     if victim == killer and victim:GetNWInt("killstreak") >= 4 then
