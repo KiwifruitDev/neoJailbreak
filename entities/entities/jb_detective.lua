@@ -20,6 +20,8 @@ function ENT:Initialize()
     self:SetModel("models/player/police.mdl")
     self:SetMoveType(MOVETYPE_NONE)
     self:SetSolid(SOLID_BBOX)
+    local registration = JB.DynamicEntitySpawns and JB.DynamicEntitySpawns[self:GetClass()]
+    if registration then self:SetCollisionBounds(registration.mins, registration.maxs) end
     self:SetUseType(SIMPLE_USE)
 
     self:ResetSequence(self:LookupSequence("pose_standing_01"))

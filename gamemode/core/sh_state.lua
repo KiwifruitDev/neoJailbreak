@@ -227,19 +227,6 @@ function JB:NewRound(rounds_passed)
         JB:BalanceTeams()
         JB.Util.iterate(player.GetAll()):SetRebel(false):Spawn()
         timer.Simple(1, function() JB.Util.iterate(player.GetAll()):Freeze(false) end)
-        local detective = ents.Create("jb_detective")
-        if game.GetMap() == "jb_new_summer_v2" then
-            detective:SetPos(Vector(732.234192, 818.257446, -50.614017))
-            detective:SetAngles(Angle(-0.605, -56.848, -1.069))
-        elseif game.GetMap() == "jb_lego_jail_v4" then
-            detective:SetPos(Vector(-980.938843, 410.923096, 136.373322))
-            detective:SetAngles(Angle(-0.618, 32.796, 0.155))
-        elseif game.GetMap() == "jb_space_jail_v1_fix2" then
-            detective:SetPos(Vector(534.441467, -170.972672, 68.180725))
-            detective:SetAngles(Angle(0.000, 43.074, 0.000))
-        end
-
-        detective:Spawn()
         timer.Simple(0, disableMapWeaponMotion)
         net.Start("JB.SendRoundUpdate")
         net.WriteInt(STATE_SETUP, 8)
