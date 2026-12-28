@@ -14,7 +14,7 @@
 -- NOTE: Loosely based on the default Garry's Mod hands.
 AddCSLuaFile()
 SWEP.PrintName = "Fists"
-SWEP.UseHands = false
+SWEP.UseHands = true
 SWEP.Author = "Excl"
 SWEP.Purpose = ""
 SWEP.ViewModel = "models/weapons/c_arms_citizen.mdl"
