@@ -1,0 +1,127 @@
+--[[
+    neoJailbreak
+    Copyright (c) 2026 KiwifruitDev
+    https://github.com/KiwifruitDev/neoJailbreak
+]]--
+
+local tracks = {}
+local loopTimer = "JB.BackgroundMusic.Loop"
+local music = {
+    CurrentTrack = nil
+}
+local channel
+local pendingTrack
+local requestID = 0
+
+local function stopChannel()
+    timer.Remove(loopTimer)
+    if IsValid(channel) then channel:Stop() end
+    channel = nil
+end
+
+function music:Play(trackID)
+    local track = tracks[trackID]
+    if not track then
+        pendingTrack = trackID
+        return false
+    end
+
+    if self.CurrentTrack == trackID then return true end
+    local currentTrack = tracks[self.CurrentTrack]
+    if currentTrack and track.priority >= currentTrack.priority then return false end
+
+    pendingTrack = nil
+    requestID = requestID + 1
+    local thisRequest = requestID
+    stopChannel()
+    self.CurrentTrack = trackID
+
+    sound.PlayFile(track.path, "noplay", function(newChannel, errorID, errorName)
+        if thisRequest ~= requestID then
+            if IsValid(newChannel) then newChannel:Stop() end
+            return
+        end
+
+        if not IsValid(newChannel) then
+            ErrorNoHalt("[JB] Failed to load background music '" .. trackID .. "': " .. tostring(errorID) .. " (" .. tostring(errorName) .. ")\n")
+            return
+        end
+
+        channel = newChannel
+        local length = channel:GetLength()
+        if not isnumber(length) or length <= 0 then length = track.length end
+        if length <= 0 then
+            ErrorNoHalt("[JB] Invalid background music length for '" .. trackID .. "'\n")
+            stopChannel()
+            self.CurrentTrack = nil
+            return
+        end
+
+        channel:Play()
+        timer.Create(loopTimer, length, 0, function()
+            if thisRequest ~= requestID or self.CurrentTrack ~= trackID or not IsValid(channel) then
+                timer.Remove(loopTimer)
+                return
+            end
+
+            channel:SetTime(0)
+            channel:Play()
+        end)
+    end)
+
+    return true
+end
+
+function music:Stop(trackID)
+    if trackID and trackID ~= "" then
+        if pendingTrack == trackID then pendingTrack = nil end
+        if self.CurrentTrack ~= trackID then return false end
+    else
+        pendingTrack = nil
+    end
+
+    requestID = requestID + 1
+    stopChannel()
+    self.CurrentTrack = nil
+    return true
+end
+
+local function registerTrack(trackID, track)
+    tracks[trackID] = track
+    if pendingTrack == trackID then music:Play(trackID) end
+end
+
+JB.BackgroundMusic = music
+
+net.Receive("JB.BackgroundMusic.Register", function()
+    registerTrack(net.ReadString(), net.ReadTable())
+end)
+
+net.Receive("JB.BackgroundMusic.Sync", function()
+    local registeredTracks = net.ReadTable() or {}
+    local activeTrack = net.ReadString()
+
+    for trackID, track in pairs(registeredTracks) do
+        registerTrack(trackID, track)
+    end
+
+    if activeTrack ~= "" then
+        music:Play(activeTrack)
+    else
+        music:Stop()
+    end
+end)
+
+net.Receive("JB.BackgroundMusic.Play", function()
+    music:Play(net.ReadString())
+end)
+
+net.Receive("JB.BackgroundMusic.Stop", function()
+    music:Stop(net.ReadString())
+end)
+
+hook.Add("InitPostEntity", "JB.BackgroundMusic.RequestTracks", function()
+    net.Start("JB.BackgroundMusic.RequestTracks")
+    net.SendToServer()
+    hook.Remove("InitPostEntity", "JB.BackgroundMusic.RequestTracks")
+end)

@@ -22,7 +22,7 @@ JB.Gamemode.PlayerInitialSpawn = function(_, ply)
     ply:SetTeam(getJoinTeam())
     JB:DebugPrint(ply:Nick() .. " has successfully joined the server.")
     --ply:ConCommand("snd_restart") --if they join the server with the content addon, their sound may not work properly
-    ply:PlayClientSound("#kiwifruitdev/neojailbreak/music/waitingforplayers.mp3")
+    if JB.State == STATE_IDLE then JB:PlayBackgroundMusic("waitingforplayers") end
 end
 
 JB.Gamemode.PlayerSelectSpawn = function(gm, ply, transition)

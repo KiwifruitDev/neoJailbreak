@@ -186,6 +186,8 @@ function JB:NewRound(rounds_passed)
         net.Start("roundweapon")
         net.WriteTable(__roundweapon)
         net.Broadcast()
+        JB:StopBackgroundMusic("waitingforplayers")
+        JB:StopBackgroundMusic("gangwarday")
         game.CleanUpMap()
         if IsValid(JB.TRANSMITTER) then JB.TRANSMITTER:SetJBScriptday("") end
         rounds_passed = rounds_passed + 1
