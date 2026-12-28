@@ -13,6 +13,45 @@
 
 local cvarAlwaysSpectator = CreateClientConVar("jb_cl_option_always_spectate", "0", true, false)
 hook.Add("Initialize", "JB.AutomateSpectatorSpawn", function() if cvarAlwaysSpectator:GetBool() then RunConsoleCommand("jb_team_select_spectator") end end)
+local spectatorView
+
+local function sendSpectatorControl(action)
+    net.Start("JB.SpectatorControl")
+    net.WriteUInt(action, 3)
+    net.WriteVector(spectatorView and spectatorView.origin or EyePos())
+    net.WriteAngle(spectatorView and spectatorView.angles or EyeAngles())
+    net.SendToServer()
+end
+
+local nextAutoFlyingRequest = 0
+hook.Add("Think", "JB.Spectator.RequestFlyingWhenNobodyAlive", function()
+    local ply = LocalPlayer()
+    if not IsValid(ply) or ply:GetObserverMode() == OBS_MODE_NONE or ply:GetObserverMode() == OBS_MODE_ROAMING then
+        nextAutoFlyingRequest = 0
+        return
+    end
+
+    local hasAlivePlayers = false
+    for _, teamID in ipairs({TEAM_GUARD, TEAM_PRISONER}) do
+        for _, target in ipairs(team.GetPlayers(teamID)) do
+            if IsValid(target) and target:Alive() then
+                hasAlivePlayers = true
+                break
+            end
+        end
+        if hasAlivePlayers then break end
+    end
+
+    if not hasAlivePlayers then
+        if CurTime() >= nextAutoFlyingRequest then
+            sendSpectatorControl(4)
+            nextAutoFlyingRequest = CurTime() + 0.25
+        end
+    else
+        nextAutoFlyingRequest = 0
+    end
+end)
+
 function JB.Gamemode:KeyPress(ply)
     if not IsFirstTimePredicted() then return end
     if not IsValid(ply) or ply ~= LocalPlayer() then return end
@@ -49,13 +88,19 @@ function JB.Gamemode:CalcView(ply, pos, ang, fov, nearZ, farZ)
         count = 0
     end
 
+    ang:RotateAroundAxis(ang:Right(), angRightSmooth * 2)
+    ang:RotateAroundAxis(ang:Up(), angUpSmooth * 2)
+    local view = JB.Gamemode.BaseClass.CalcView(self, ply, pos, ang, fovSmooth, nearZ, farZ)
+    if ply == LocalPlayer() and ply:GetObserverMode() ~= OBS_MODE_NONE and view then
+        spectatorView = {origin = view.origin, angles = view.angles}
+        JB.SpectatorView = spectatorView
+    end
+
     net.Receive("JB.PlayClientSound", function()
         surface.PlaySound(net.ReadString())
     end)
 
-    ang:RotateAroundAxis(ang:Right(), angRightSmooth * 2)
-    ang:RotateAroundAxis(ang:Up(), angUpSmooth * 2)
-    return JB.Gamemode.BaseClass.CalcView(self, ply, pos, ang, fovSmooth, nearZ, farZ)
+    return view
 end
 
 hook.Add("PreDrawHalos", "JB.PreDrawHalos.AddHalos", function()
@@ -96,6 +141,19 @@ local cvarCrouchToggle = CreateClientConVar("jb_cl_option_togglecrouch", "0", tr
 local cvarWalkToggle = CreateClientConVar("jb_cl_option_togglewalk", "0", true, false)
 local walking = false
 hook.Add("PlayerBindPress", "JB.PlayerBindPress.KeyBinds", function(pl, bind, pressed)
+    if pl == LocalPlayer() and IsValid(pl) and pl:GetObserverMode() ~= OBS_MODE_NONE then
+        if string.find(bind, "+jump", 1, true) then
+            if pressed then sendSpectatorControl(1) end
+            return true
+        elseif string.find(bind, "+attack2", 1, true) then
+            if pressed then sendSpectatorControl(3) end
+            return true
+        elseif string.find(bind, "+attack", 1, true) then
+            if pressed then sendSpectatorControl(2) end
+            return true
+        end
+    end
+
     if string.find(bind, "+menu") then
         if pressed then RunConsoleCommand("jb_dropweapon") end
         return true

@@ -427,14 +427,25 @@ end
 -- TARGET ID
 local ent, text_x, text_y, text, text_sub, text_tall, text_color
 JB.Gamemode.HUDDrawTargetID = function()
-    if LocalPlayer():GetObserverMode() ~= OBS_MODE_NONE then return end
-    ent = LocalPlayer():GetEyeTrace().Entity
-    if not IsValid(ent) then return end
+    local spectatorView = JB.SpectatorView
+    local isSpectating = LocalPlayer():GetObserverMode() ~= OBS_MODE_NONE
+    local eyePosition = isSpectating and spectatorView and spectatorView.origin or LocalPlayer():EyePos()
+    if isSpectating and spectatorView then
+        local trace = util.TraceLine({
+            start = spectatorView.origin,
+            endpos = spectatorView.origin + spectatorView.angles:Forward() * 32768,
+            filter = LocalPlayer()
+        })
+        ent = trace.Entity
+    else
+        ent = LocalPlayer():GetEyeTrace().Entity
+    end
+    if not IsValid(ent) or isSpectating and not ent:IsPlayer() then return end
     text = "ERROR"
     text_sub = "Something went terribly wrong!"
     if ent:IsPlayer() then
         text = ent:Nick()
-        text_sub = ent:GetPos():Distance(LocalPlayer():EyePos()) < 200 and ent:Health() .. "% HP" .. (ent.GetRebel and ent:GetRebel() and " | Rebel" or ent.GetWarden and ent:GetWarden() and " | Warden" or "")
+        text_sub = ent:GetPos():Distance(eyePosition) < 200 and ent:Health() .. "% HP" .. (ent.GetRebel and ent:GetRebel() and " | Rebel" or ent.GetWarden and ent:GetWarden() and " | Warden" or "")
         text_color = JB:GetTeamColor(ent:Team())
     elseif ent:IsWeapon() then
         local tab = weapons.Get(ent:GetClass())
