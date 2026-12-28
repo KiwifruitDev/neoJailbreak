@@ -17,7 +17,7 @@ SWEP.PrintName = "Fists"
 SWEP.UseHands = true
 SWEP.Author = "Excl"
 SWEP.Purpose = ""
-SWEP.ViewModel = "models/weapons/c_arms_citizen.mdl"
+SWEP.ViewModel = "models/weapons/c_arms.mdl"
 SWEP.WorldModel = ""
 SWEP.ViewModelFOV = 52
 SWEP.Slot = 0
@@ -30,22 +30,17 @@ SWEP.Secondary.ClipSize = -1
 SWEP.Secondary.DefaultClip = -1
 SWEP.Secondary.Automatic = true
 SWEP.Secondary.Ammo = "none"
+SWEP.nexttime = 0
 local SwingSound = Sound("weapons/slam/throw.wav")
 local HitSound = Sound("Flesh.ImpactHard")
 function SWEP:PreDrawViewModel()
-    if not self:GetRaised() then
-        self.Correct = true
-        render.SetBlend(0)
-    else
-        self.Corrent = false
-    end
+end
+
+function SWEP:ShouldDrawViewModel()
+    return self:GetRaised() or CurTime() < self.nexttime
 end
 
 function SWEP:PostDrawViewModel()
-    if self.Corrent then
-        render.SetBlend(1)
-        self.Correct = false
-    end
 end
 
 SWEP.HitDistance = 48
@@ -87,10 +82,19 @@ end
 
 function SWEP:Reload()
     if self.NextReload and self.NextReload > CurTime() then return end
-    self:SetRaised(not self:GetRaised())
-    if CLIENT and self:GetRaised() and IsFirstTimePredicted() then
-        local vm = self:GetOwner():GetViewModel()
-        vm:SendViewModelMatchingSequence(vm:LookupSequence("fists_draw"))
+    local raised = not self:GetRaised()
+    self:SetRaised(raised)
+
+    local vm = self:GetOwner():GetViewModel()
+    vm:SendViewModelMatchingSequence(vm:LookupSequence("fists_" .. (raised and "draw" or "holster")))
+
+    self.nexttime = CurTime() + 0.7
+    self:SetNextPrimaryFire(self.nexttime)
+    self:SetNextSecondaryFire(self.nexttime)
+    self:UpdateNextIdle()
+
+    if SERVER then
+        self:SetCombo(0)
     end
 
     self.NextReload = CurTime() + 1
