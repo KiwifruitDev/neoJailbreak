@@ -15,12 +15,14 @@
     local spawnFile = "neojailbreak/maps/randent_" .. game.GetMap() .. ".txt"
     local spotBounds = 40
     local wallCheckDistance = 96
+    local cornerNormalTolerance = 10
     local playerSpawnDistance = 256
     local dangerousTriggerDistance = 128
+    local teleportClearanceDistance = 256
     local doorClearanceDistance = 256
     local trainClearanceDistance = 512
     local spotSpacingDistance = 256
-    local spawnCacheVersion = 3
+    local spawnCacheVersion = 5
     local generatedSpots = {}
 
     local function traceFloor(position)
@@ -110,6 +112,19 @@
         return not trace.Hit and not trace.StartSolid
     end
 
+    local function isUnderwater(position, registration)
+        local heights = {
+            registration.mins.z + 1,
+            (registration.mins.z + registration.maxs.z) / 2,
+            registration.maxs.z - 1
+        }
+        for _, height in ipairs(heights) do
+            local contents = util.PointContents(position + Vector(0, 0, height))
+            if bit.band(contents, CONTENTS_WATER) ~= 0 then return true end
+        end
+        return false
+    end
+
     local function isNearPlayerSpawn(position, spawnPoints)
         for _, spawn in ipairs(spawnPoints) do
             if position:DistToSqr(spawn) < playerSpawnDistance * playerSpawnDistance then return true end
@@ -130,6 +145,50 @@
         return math.sqrt(x * x + y * y + z * z)
     end
 
+    local function isCardinalYaw(yaw)
+        local remainder = math.abs(yaw) % 180 % 90
+        return math.min(remainder, 90 - remainder) <= cornerNormalTolerance
+    end
+
+    local function hasNonCardinalCornerNormal(position, areas)
+        local floorPosition = position - Vector(0, 0, 1)
+        for _, area in ipairs(areas) do
+            local center = area:GetCenter()
+            for cornerID = 0, 3 do
+                local corner = area:GetCorner(cornerID)
+                if math.abs(corner.x - floorPosition.x) <= 1
+                    and math.abs(corner.y - floorPosition.y) <= 1
+                    and math.abs(corner.z - floorPosition.z) <= 8 then
+                    local inwardX = center.x >= corner.x and 1 or -1
+                    local inwardY = center.y >= corner.y and 1 or -1
+                    local wallStart = corner + Vector(inwardX * spotBounds, inwardY * spotBounds, 36)
+                    local xWall = util.TraceLine({
+                        start = wallStart,
+                        endpos = wallStart - Vector(inwardX * wallCheckDistance, 0, 0),
+                        mask = MASK_SOLID,
+                        filter = function(entity) return entity:IsPlayer() end
+                    })
+                    local yWall = util.TraceLine({
+                        start = wallStart,
+                        endpos = wallStart - Vector(0, inwardY * wallCheckDistance, 0),
+                        mask = MASK_SOLID,
+                        filter = function(entity) return entity:IsPlayer() end
+                    })
+
+                    if xWall.Hit and math.abs(xWall.HitNormal.z) < .3
+                        and not isCardinalYaw(xWall.HitNormal:Angle().y) then
+                        return true
+                    end
+                    if yWall.Hit and math.abs(yWall.HitNormal.z) < .3
+                        and not isCardinalYaw(yWall.HitNormal:Angle().y) then
+                        return true
+                    end
+                end
+            end
+        end
+        return false
+    end
+
     local function movingObstacleDistance(class)
         if string.StartWith(class, "func_door") or string.StartWith(class, "prop_door")
             or class == "func_movelinear" or class == "func_rotating"
@@ -142,6 +201,38 @@
             return trainClearanceDistance
         end
         return nil
+    end
+
+    local function getTeleportObstacles()
+        local obstacles = {}
+        local targetNames = {}
+        local teleportDestinationNames = {}
+        local allEntities = ents.GetAll()
+
+        for _, entity in ipairs(allEntities) do
+            local class = entity:GetClass()
+            if class == "trigger_teleport" then
+                local mins, maxs = entity:WorldSpaceAABB()
+                obstacles[#obstacles + 1] = {mins = mins, maxs = maxs, distance = teleportClearanceDistance}
+                local targetName = entity:GetInternalVariable("target")
+                if isstring(targetName) and targetName ~= "" then targetNames[targetName] = true end
+            elseif class == "info_teleport_destination" then
+                local position = entity:GetPos()
+                obstacles[#obstacles + 1] = {mins = position, maxs = position, distance = teleportClearanceDistance}
+                local name = entity:GetName()
+                if name ~= "" then teleportDestinationNames[name] = true end
+            end
+        end
+
+        for _, entity in ipairs(allEntities) do
+            local name = entity:GetName()
+            if targetNames[name] and not teleportDestinationNames[name] and entity:GetClass() ~= "trigger_teleport" then
+                local position = entity:GetPos()
+                obstacles[#obstacles + 1] = {mins = position, maxs = position, distance = teleportClearanceDistance}
+            end
+        end
+
+        return obstacles
     end
 
     local function getMovingObstacles()
@@ -244,11 +335,12 @@
         local spawnPoints = {}
         local triggers = {}
         local movingObstacles = getMovingObstacles()
+        local teleportObstacles = getTeleportObstacles()
         for _, entity in ipairs(ents.GetAll()) do
             local class = entity:GetClass()
             if string.StartWith(class, "info_player_") or class == "gmod_player_start" then
                 spawnPoints[#spawnPoints + 1] = entity:GetPos()
-            elseif string.StartWith(class, "trigger_") then
+            elseif class ~= "trigger_teleport" and string.StartWith(class, "trigger_") then
                 local mins, maxs = entity:WorldSpaceAABB()
                 triggers[#triggers + 1] = {entity = entity, mins = mins, maxs = maxs}
             end
@@ -262,6 +354,8 @@
 
             local spawnPosition = floorPosition + Vector(0, 0, 1)
             for _, registration in pairs(registrations) do
+                if isUnderwater(spawnPosition, registration) then return end
+
                 local floorCorners = {
                     Vector(registration.mins.x, registration.mins.y, 0),
                     Vector(registration.mins.x, registration.maxs.y, 0),
@@ -278,6 +372,7 @@
 
             if isNearPlayerSpawn(spawnPosition, spawnPoints) then return end
             if isNearMovingObstacle(spawnPosition, movingObstacles) then return end
+            if isNearMovingObstacle(spawnPosition, teleportObstacles) then return end
             if isVisibleFromPlayerSpawn(spawnPosition, spawnPoints) then return end
 
             local key = math.floor(spawnPosition.x / 32 + .5) .. ":"
@@ -311,12 +406,22 @@
 
                 if xWall.Hit and yWall.Hit
                     and math.abs(xWall.HitNormal.z) < .3
-                    and math.abs(yWall.HitNormal.z) < .3 then
+                    and math.abs(yWall.HitNormal.z) < .3
+                    and isCardinalYaw(xWall.HitNormal:Angle().y)
+                    and isCardinalYaw(yWall.HitNormal:Angle().y) then
                     local facing = Vector(inwardX, inwardY, 0):Angle()
                     addCandidate(corner, Angle(0, facing.y, 0))
                 end
             end
         end
+
+        local cardinalCandidates = {}
+        for _, candidate in ipairs(candidates) do
+            if not hasNonCardinalCornerNormal(candidate.position, areas) then
+                cardinalCandidates[#cardinalCandidates + 1] = candidate
+            end
+        end
+        candidates = cardinalCandidates
 
         local potentialCandidates = candidates
         for _, trigger in ipairs(triggers) do
