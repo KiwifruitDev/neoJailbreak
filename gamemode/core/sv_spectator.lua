@@ -63,6 +63,10 @@ local function enterFlyingView(ply, position, angles)
     ply:SetEyeAngles(angles)
 end
 
+JB.Gamemode.EnterFlyingSpectator = function(_, ply, position, angles)
+    enterFlyingView(ply, position, angles)
+end
+
 local function toggleSpectatorView(ply, position, angles)
     if ply:GetObserverMode() ~= OBS_MODE_ROAMING then
         enterFlyingView(ply, position, angles)
@@ -126,6 +130,8 @@ net.Receive("JB.SpectatorControl", function(_, ply)
     local action = net.ReadUInt(3)
     local position = net.ReadVector()
     local angles = net.ReadAngle()
+    local viewSwitchLocked = CurTime() < (ply.JBSpectatorViewSwitchLockedUntil or 0)
+    if viewSwitchLocked and (action == 2 or action == 3 or action == 1 and ply:GetObserverMode() == OBS_MODE_ROAMING) then return end
 
     if action == 1 then
         toggleSpectatorView(ply, position, angles)

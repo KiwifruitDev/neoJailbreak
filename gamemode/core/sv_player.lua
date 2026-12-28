@@ -110,6 +110,8 @@ JB.Gamemode.PlayerSpawn = function(gm, ply)
 end
 
 JB.Gamemode.PlayerDeathThink = function(_, ply)
+    if CurTime() < (ply.JBSpectatorViewSwitchLockedUntil or 0) then return end
+
     if (ply:KeyPressed(IN_ATTACK) or ply:KeyPressed(IN_ATTACK2) or ply:KeyPressed(IN_JUMP)) and ply:GetObserverMode() == OBS_MODE_NONE then
         if JB.State == STATE_IDLE then
             ply:Spawn()
@@ -162,6 +164,23 @@ end
 
 JB.Gamemode.IsSpawnpointSuitable = function() return true end
 JB.Gamemode.PlayerDeath = function(_, victim, weapon, killer)
+    local roundActive = JB.State == STATE_SETUP or JB.State == STATE_PLAYING or JB.State == STATE_LASTREQUEST
+    local combatTeam = victim:Team() == TEAM_PRISONER or victim:Team() == TEAM_GUARD
+    if roundActive and combatTeam then
+        local deathFadeDuration = 1
+        local position = victim.JBDeathEyePosition or victim:EyePos()
+        local angles = victim.JBDeathEyeAngles or victim:EyeAngles()
+        victim.JBDeathEyePosition = nil
+        victim.JBDeathEyeAngles = nil
+        victim.JBSpectatorViewSwitchLockedUntil = CurTime() + deathFadeDuration * 2
+        victim:ScreenFade(SCREENFADE.OUT, color_black, deathFadeDuration + 0.1, 0)
+        timer.Simple(deathFadeDuration, function()
+            if not IsValid(victim) or victim:Alive() then return end
+            JB.Gamemode:EnterFlyingSpectator(victim, position, angles)
+            victim:ScreenFade(SCREENFADE.IN, color_black, deathFadeDuration, 0)
+        end)
+    end
+
     timer.Simple(0.5, function()
         playPlayerDeathMusic(victim)
     end)
@@ -365,6 +384,8 @@ end
 
 hook.Add("DoPlayerDeath", "JB.DoPlayerDeath.DropWeapon", function(ply)
     if not IsValid(ply) then return end
+    ply.JBDeathEyePosition = ply:EyePos()
+    ply.JBDeathEyeAngles = ply:EyeAngles()
     playPlayerDeathSound(ply)
     if IsValid(ply:GetActiveWeapon()) and ply:GetActiveWeapon():GetClass() ~= "jb_fists" then
         local wep = ply:GetActiveWeapon()

@@ -173,7 +173,13 @@ vgui.Register("JBHUDKillstreakFrame", {
 hook.Add("Think", "JB.Think.PredictKillstreakFrame", function()
     ply = LocalPlayer()
     if not IsValid(ply) then return end
-    if not ply:Alive() then return end
+    if not ply:Alive() or ply:GetObserverMode() ~= OBS_MODE_NONE then
+        if IsValid(ks) then
+            ks:Remove()
+            ks = nil
+        end
+        return
+    end
     if IsValid(ks) and ply:GetNWInt("killstreak") <= 0 then
         ks:SetSize(0, 0)
         ks:Remove()
