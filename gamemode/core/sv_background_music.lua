@@ -69,3 +69,7 @@ net.Receive("JB.BackgroundMusic.RequestTracks", function(_, ply)
 end)
 
 JB:RegisterBackgroundMusic("waitingforplayers", "sound/kiwifruitdev/neojailbreak/music/waitingforplayers.mp3", 2, 96)
+JB:RegisterBackgroundMusic("dead01", "sound/kiwifruitdev/neojailbreak/music/dead01.mp3", 5, 46.333333)
+JB:RegisterBackgroundMusic("dead02", "sound/kiwifruitdev/neojailbreak/music/dead02.mp3", 5, 42)
+JB:RegisterBackgroundMusic("dead03", "sound/kiwifruitdev/neojailbreak/music/dead03.mp3", 5, 74.181837)
+JB:RegisterBackgroundMusic("dead04", "sound/kiwifruitdev/neojailbreak/music/dead04.mp3", 5, 106.666667)

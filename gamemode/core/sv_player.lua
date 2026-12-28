@@ -18,11 +18,40 @@ local function getJoinTeam()
     return TEAM_GUARD
 end
 
+local function updateWaitingForPlayersMusic()
+    local playersReady = #team.GetPlayers(TEAM_GUARD) > 0 and #team.GetPlayers(TEAM_PRISONER) > 0
+    if JB.State == STATE_IDLE and not playersReady then
+        JB:PlayBackgroundMusic("waitingforplayers")
+        return
+    end
+
+    JB:StopBackgroundMusic("waitingforplayers")
+end
+
+local function stopPlayerDeathMusic(ply)
+    if not ply.JBDeathMusicTrack then return end
+    net.Start("JB.BackgroundMusic.Stop")
+    net.WriteString(ply.JBDeathMusicTrack)
+    net.Send(ply)
+    ply.JBDeathMusicTrack = nil
+end
+
+local function playPlayerDeathMusic(ply)
+    if not IsValid(ply) or (ply:Team() ~= TEAM_PRISONER and ply:Team() ~= TEAM_GUARD) then return end
+    if JB.State ~= STATE_SETUP and JB.State ~= STATE_PLAYING and JB.State ~= STATE_LASTREQUEST then return end
+
+    local trackID = table.Random({"dead01", "dead02", "dead03", "dead04"})
+    ply.JBDeathMusicTrack = trackID
+    net.Start("JB.BackgroundMusic.Play")
+    net.WriteString(trackID)
+    net.Send(ply)
+end
+
 JB.Gamemode.PlayerInitialSpawn = function(_, ply)
     ply:SetTeam(getJoinTeam())
     JB:DebugPrint(ply:Nick() .. " has successfully joined the server.")
     --ply:ConCommand("snd_restart") --if they join the server with the content addon, their sound may not work properly
-    if JB.State == STATE_IDLE then JB:PlayBackgroundMusic("waitingforplayers") end
+    updateWaitingForPlayersMusic()
 end
 
 JB.Gamemode.PlayerSelectSpawn = function(gm, ply, transition)
@@ -51,6 +80,7 @@ function JB.Gamemode:OnPhysgunReload(_, ply)
 end
 
 JB.Gamemode.PlayerSpawn = function(gm, ply)
+    stopPlayerDeathMusic(ply)
     if ply:Team() == TEAM_UNASSIGNED then
         ply:SetTeam(getJoinTeam())
     end
@@ -132,6 +162,7 @@ end
 
 JB.Gamemode.IsSpawnpointSuitable = function() return true end
 JB.Gamemode.PlayerDeath = function(_, victim, weapon, killer)
+    playPlayerDeathMusic(victim)
     local killerIsPlayer = IsValid(killer) and killer:IsPlayer()
     victim:StripWeapons()
     if victim == killer and victim:GetNWInt("killstreak") >= 4 then
@@ -310,6 +341,7 @@ end
 
 JB.Gamemode.EntityTakeDamage = function(_, ent, dmg) JB:DamageLog_AddEntityTakeDamage(ent, dmg) end
 hook.Add("PlayerDisconnected", "JB.PlayerDisconnected.CheckDisconnect", function(p)
+    timer.Simple(0, updateWaitingForPlayersMusic)
     if JB.State == STATE_LASTREQUEST then
         local guard = unpack(JB.LastRequestPlayers)
         if IsValid(guard) and guard == p then JB.LastRequest = "0" end

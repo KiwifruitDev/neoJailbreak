@@ -57,6 +57,7 @@ if SERVER then
 
     chainState = function(state, time, callback)
         JB:DebugPrint("State chained: " .. tostring(state) .. " [" .. tostring(time) .. " s][" .. tostring(callback) .. "]")
+        if state ~= STATE_IDLE then JB:StopBackgroundMusic("waitingforplayers") end
         JB.State = state
         stateTime = CurTime() + time
         stateCallback = callback
@@ -249,6 +250,11 @@ end
 function JB:EndRound(winner)
     if JB.ThisRound.IsSpecialRound then resetSpecial() end
     if SERVER then
+        JB:StopBackgroundMusic()
+        for _, ply in ipairs(player.GetAll()) do
+            ply.JBDeathMusicTrack = nil
+        end
+
         if JB.RoundsPassed >= tonumber(JB.Config.roundsPerMap) and JB:Mapvote_StartMapVote() then
             return -- Halt the round system we're running a custom mapvote!
         end
