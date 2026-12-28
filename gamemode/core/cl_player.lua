@@ -23,6 +23,14 @@ local function sendSpectatorControl(action)
     net.SendToServer()
 end
 
+local deathRagdoll
+local function setDeathRagdollHeadScale(ragdoll, scale)
+    if not IsValid(ragdoll) then return end
+
+    local headBone = ragdoll:LookupBone("ValveBiped.Bip01_Head1")
+    if headBone then ragdoll:ManipulateBoneScale(headBone, scale) end
+end
+
 local nextAutoFlyingRequest = 0
 hook.Add("Think", "JB.Spectator.RequestFlyingWhenNobodyAlive", function()
     local ply = LocalPlayer()
@@ -63,6 +71,12 @@ local count = 0
 function JB.Gamemode:CalcView(ply, pos, ang, fov, nearZ, farZ)
     local ragdoll = LocalPlayer():GetRagdollEntity()
     if IsValid(ragdoll) and LocalPlayer():GetObserverMode() == OBS_MODE_NONE then
+        if deathRagdoll ~= ragdoll then
+            setDeathRagdollHeadScale(deathRagdoll, Vector(1, 1, 1))
+            deathRagdoll = ragdoll
+        end
+        setDeathRagdollHeadScale(ragdoll, Vector(0.01, 0.01, 0.01))
+
         local eyes = ragdoll:GetAttachment(ragdoll:LookupAttachment("eyes"))
         if not eyes then return end
         local view = {
@@ -71,6 +85,11 @@ function JB.Gamemode:CalcView(ply, pos, ang, fov, nearZ, farZ)
             fov = 90,
        }
         return view
+    end
+
+    if deathRagdoll then
+        setDeathRagdollHeadScale(deathRagdoll, Vector(1, 1, 1))
+        deathRagdoll = nil
     end
 
     if not fovSmooth then fovSmooth = fov end
