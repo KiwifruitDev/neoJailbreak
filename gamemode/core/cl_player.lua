@@ -173,7 +173,10 @@ hook.Add("PlayerBindPress", "JB.PlayerBindPress.KeyBinds", function(pl, bind, pr
         end
     end
 
-    if string.find(bind, "+menu") then
+    bind = string.lower(bind)
+    if string.find(bind, "+menu_context", 1, true) then
+        return false
+    elseif bind == "+menu" then
         if pressed then RunConsoleCommand("jb_dropweapon") end
         return true
     elseif string.find(bind, "+use") and pressed then
