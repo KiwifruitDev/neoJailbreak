@@ -11,13 +11,6 @@
     See LICENSE for copyright attribution and licensing information.
 ]]--
 
-local function getJoinTeam()
-    local guardCount = #team.GetPlayers(TEAM_GUARD)
-    local prisonerCount = #team.GetPlayers(TEAM_PRISONER)
-    if prisonerCount <= guardCount then return TEAM_PRISONER end
-    return TEAM_GUARD
-end
-
 local function updateWaitingForPlayersMusic()
     local playersReady = #team.GetPlayers(TEAM_GUARD) > 0 and #team.GetPlayers(TEAM_PRISONER) > 0
     if JB.State == STATE_IDLE and not playersReady then
@@ -48,7 +41,7 @@ local function playPlayerDeathMusic(ply)
 end
 
 JB.Gamemode.PlayerInitialSpawn = function(_, ply)
-    ply:SetTeam(getJoinTeam())
+    ply:SetTeam(TEAM_SPECTATOR)
     JB:DebugPrint(ply:Nick() .. " has successfully joined the server.")
     --ply:ConCommand("snd_restart") --if they join the server with the content addon, their sound may not work properly
     updateWaitingForPlayersMusic()
@@ -82,7 +75,7 @@ end
 JB.Gamemode.PlayerSpawn = function(gm, ply)
     stopPlayerDeathMusic(ply)
     if ply:Team() == TEAM_UNASSIGNED then
-        ply:SetTeam(getJoinTeam())
+        ply:SetTeam(TEAM_SPECTATOR)
     end
 
     local spawnLocked = JB.State == STATE_PLAYING or JB.State == STATE_LASTREQUEST or JB.State == STATE_SETUP and CurTime() - JB.RoundStartTime > 10
@@ -108,6 +101,8 @@ JB.Gamemode.PlayerSpawn = function(gm, ply)
     ply:SetNWBool("boughtweapon", false)
     ply.originalRunSpeed = ply:GetRunSpeed()
 end
+
+hook.Add("PlayerChangedTeam", "JB.Player.UpdateWaitingMusic", updateWaitingForPlayersMusic)
 
 JB.Gamemode.PlayerDeathThink = function(_, ply)
     if CurTime() < (ply.JBSpectatorViewSwitchLockedUntil or 0) then return end

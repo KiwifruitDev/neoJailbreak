@@ -225,7 +225,9 @@ function JB:NewRound(rounds_passed)
         end
 
         JB:BalanceTeams()
+        JB.RoundStartSpawning = true
         JB.Util.iterate(player.GetAll()):SetRebel(false):Spawn()
+        JB.RoundStartSpawning = false
         timer.Simple(1, function() JB.Util.iterate(player.GetAll()):Freeze(false) end)
         timer.Simple(0, disableMapWeaponMotion)
         net.Start("JB.SendRoundUpdate")

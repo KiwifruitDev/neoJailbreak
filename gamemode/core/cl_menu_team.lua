@@ -12,7 +12,7 @@
 ]]--
 
 local frame
-function JB.MENU_TEAM()
+function JB.MENU_TEAM(lockClose)
     if IsValid(frame) then frame:Remove() end
     if timer.Exists("JB.MENU_TEAM.Update") then
         timer.Stop("JB.MENU_TEAM.Update")
@@ -20,6 +20,7 @@ function JB.MENU_TEAM()
     end
 
     frame = vgui.Create("JB.Frame")
+    frame.CloseButton:SetVisible(not lockClose and not (JB.Cutscene and JB.Cutscene.Active))
     frame:SetTitle("Team selection")
     frame:SetSize(400, 50 + 15 + 128 + 15 + 32 + 15 + 32)
     local img = vgui.Create("DImage", frame)
@@ -35,6 +36,7 @@ function JB.MENU_TEAM()
     butGuard:SetPos(15, frame:GetTall() - 15 - 32 - 15 - 32)
     butGuard:SetText("Guards (" .. #team.GetPlayers(TEAM_GUARD) .. " / " .. JB:GetGuardsAllowed() .. ")")
     butGuard.OnMouseReleased = function()
+        if JB.Cutscene then JB.Cutscene.EndLocal() end
         if LocalPlayer():Team() == TEAM_GUARD then
             frame:Remove()
             return
@@ -51,6 +53,7 @@ function JB.MENU_TEAM()
     butPrisoner:SetPos(butGuard.x + butGuard:GetWide() + 15, frame:GetTall() - 15 - 32 - 15 - 32)
     butPrisoner:SetText("Prisoners (" .. #team.GetPlayers(TEAM_PRISONER) .. ")")
     butPrisoner.OnMouseReleased = function()
+        if JB.Cutscene then JB.Cutscene.EndLocal() end
         if LocalPlayer():Team() ~= TEAM_PRISONER then RunConsoleCommand("jb_team_select_prisoner") end
         frame:Remove()
     end
@@ -58,14 +61,15 @@ function JB.MENU_TEAM()
     local butSpec = vgui.Create("JB.Button", frame)
     butSpec:SetSize(frame:GetWide() - 15 - 15, 32)
     butSpec:SetPos(15, butPrisoner.y + butPrisoner:GetTall() + 15)
-    butSpec:SetText("Spectate")
+    butSpec:SetText("Spectate (" .. #team.GetPlayers(TEAM_SPECTATOR) .. ")")
     butSpec.OnMouseReleased = function()
+        if JB.Cutscene then JB.Cutscene.EndLocal() end
         if LocalPlayer():Team() ~= TEAM_SPECTATOR then RunConsoleCommand("jb_team_select_spectator") end
         frame:Remove()
     end
 
     timer.Create("JB.MENU_TEAM.Update", .5, 0, function()
-        if not IsValid(frame) or not IsValid(butGuard) or not IsValid(butPrisoner) then
+        if not IsValid(frame) or not IsValid(butGuard) or not IsValid(butPrisoner) or not IsValid(butSpec) then
             if timer.Exists("JB.MENU_TEAM.Update") then
                 timer.Stop("JB.MENU_TEAM.Update")
                 timer.Remove("JB.MENU_TEAM.Update")
@@ -75,6 +79,7 @@ function JB.MENU_TEAM()
 
         butGuard:SetText("Guards (" .. #team.GetPlayers(TEAM_GUARD) .. " / " .. JB:GetGuardsAllowed() .. ")")
         butPrisoner:SetText("Prisoners (" .. #team.GetPlayers(TEAM_PRISONER) .. ")")
+        butSpec:SetText("Spectate (" .. #team.GetPlayers(TEAM_SPECTATOR) .. ")")
     end)
 
     frame:Center()
