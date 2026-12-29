@@ -119,6 +119,7 @@ local function teamSwitch(p, cmd)
     if cmd == "jb_team_select_guard" and JB:GetGuardsAllowed() > #team.GetPlayers(TEAM_GUARD) and p:Team() ~= TEAM_GUARD then
         p:SetTeam(TEAM_GUARD)
         p:KillSilent()
+        if JB.State == STATE_IDLE then p:Spawn() end
         p:SendNotification("Switched to guards")
         hook.Call("JailBreakPlayerSwitchTeam", JB.Gamemode, p, p:Team())
         p:SetFrags(0)
@@ -126,6 +127,7 @@ local function teamSwitch(p, cmd)
     elseif cmd == "jb_team_select_prisoner" and p:Team() ~= TEAM_PRISONER then
         p:SetTeam(TEAM_PRISONER)
         p:KillSilent()
+        if JB.State == STATE_IDLE then p:Spawn() end
         p:SendNotification("Switched to prisoners")
         hook.Call("JailBreakPlayerSwitchTeam", JB.Gamemode, p, p:Team())
         p:SetFrags(0)
