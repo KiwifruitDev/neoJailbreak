@@ -23,6 +23,9 @@ function JB:ClaimWarden(p, automatic)
     end
 
     p:AddWardenStatus()
+    if tobool(JB.Config.wardenControl) and not p:HasWeapon("weapon_jb_warden") then
+        p:Give("weapon_jb_warden")
+    end
     if not p.wardenRounds then
         p.wardenRounds = 1
     else

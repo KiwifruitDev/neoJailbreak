@@ -30,10 +30,11 @@ distinction is noted.
 
 ## Warden, team, and map controls
 
-- [ ] A Warden Gun that targets a player and opens that player's controls.
-- [ ] Warden player-target actions: face posing, pardoning, marking KOS,
-  resigning, and abomination controls. (NeoJailbreak's Detective can offer
-  health/weapon menus; that is not the same warden-target feature.)
+- [x] A Warden Gun that targets a player and opens that player's controls, using
+  a server-selected target and a contextual menu.
+- [x] Warden player-target health, pardon/KOS, and resign controls are
+  available through NeoJailbreak's contextual Warden Gun menu.
+- [ ] Pus's cosmetic face posing and abomination controls.
 - [ ] Map-specific warden actions for cells, library, skylight, and armory.
   (NeoJailbreak documents door toggling and configurable zones, not these
   controls.)
