@@ -91,6 +91,7 @@ end
 
 SWEP.Primary.DefaultClip = SWEP.Primary.ClipSize -- See: gamemode/core/sh_weapon_hack.lua
 SWEP.IsDropped = false
+SWEP.Droppable = true -- Weapons must set this to be droppable
 SWEP.Secondary.ClipSize = -1
 SWEP.Secondary.DefaultClip = -1
 SWEP.Secondary.Automatic = false

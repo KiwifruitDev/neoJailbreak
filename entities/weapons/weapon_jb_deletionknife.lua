@@ -33,6 +33,7 @@ SWEP.Purpose = ""
 SWEP.Instructions = ""
 SWEP.Spawnable = false
 SWEP.AdminSpawnable = false
+SWEP.Droppable = false
 SWEP.PrintName = "Deletion Knife"
 SWEP.UseHands = true
 SWEP.ViewModel = "models/weapons/cstrike/c_knife_t.mdl"

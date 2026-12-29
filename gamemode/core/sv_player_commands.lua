@@ -11,23 +11,17 @@
     See LICENSE for copyright attribution and licensing information.
 ]]--
 
-local undroppableWeapons = {"weapon_physcannon", "gmod_camera", "gmod_tool", "weapon_jb_fists"}
 local dropWeapon = function(ply, weapon)
     if not IsValid(ply) then return false end
     if table.HasValue(JB.LastRequestPlayers, ply) and JB.LastRequestTypes[JB.LastRequest] and not JB.LastRequestTypes[JB.LastRequest]:GetCanDropWeapons() then return end
-    JB:DebugPrint(ply:Nick() .. " dropped his/her weapon")
-    for _, v in pairs(undroppableWeapons) do
-        if IsValid(weapon) and v == weapon:GetClass() then return false end
-    end
+    if not IsValid(weapon) or not weapon.Droppable then return false end
 
-    if IsValid(weapon) then
-        JB:DamageLog_AddPlayerDrop(ply, weapon:GetClass())
-        weapon.IsDropped = true
-        weapon.BeingPickedUp = false
-        ply:DropWeapon(weapon)
-        return true
-    end
-    return false
+    JB:DebugPrint(ply:Nick() .. " dropped his/her weapon")
+    JB:DamageLog_AddPlayerDrop(ply, weapon:GetClass())
+    weapon.IsDropped = true
+    weapon.BeingPickedUp = false
+    ply:DropWeapon(weapon)
+    return true
 end
 
 local drop = function(ply)
