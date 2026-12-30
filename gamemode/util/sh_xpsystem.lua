@@ -14,6 +14,8 @@
 JB.Util.XP = JB.Util.XP or {}
 
 JB.Util.XP.MaxLevel = 500
+JB.Util.XP.XP_NW = "jb_xp"
+JB.Util.XP.LEVEL_NW = "jb_xp_level"
 
 local function NormalizeLevel(level)
     return math.Clamp(math.floor(tonumber(level) or 1), 1, JB.Util.XP.MaxLevel)
@@ -63,7 +65,7 @@ function JB.Util.XP:GetXPForNextLevel(level)
         return 0
     end
 
-    return self:GetXPForLevel(level + 1) - self.GetXPForLevel(level)
+    return self:GetXPForLevel(level + 1) - self:GetXPForLevel(level)
 end
 
 function JB.Util.XP:GetLevelProgress(xp)
@@ -105,10 +107,6 @@ function JB.Util.XP:GetLevelProgress(xp)
    }
 end
 
--- The XP module owns these instead of putting progression vars in core player-net code.
-plynet.Register("Int", "XP", {default = 0})
-plynet.Register("Int", "Level", {default = 1})
-
 local meta = FindMetaTable("Player")
 if not meta then return end
 
@@ -117,7 +115,7 @@ function meta:GetXP()
         return self._XP
     end
 
-    return self:GetNet("XP", 0) or 0
+    return self:GetNWInt(JB.Util.XP.XP_NW, 0) or 0
 end
 
 function meta:GetXPLevel()
@@ -125,7 +123,7 @@ function meta:GetXPLevel()
         return self._XPLevel
     end
 
-    return self:GetNet("Level", 1) or 1
+    return self:GetNWInt(JB.Util.XP.LEVEL_NW, 1) or 1
 end
 
 function meta:GetXPProgress()

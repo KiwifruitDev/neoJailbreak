@@ -11,10 +11,13 @@
     See LICENSE for copyright attribution and licensing information.
 ]]--
 
+JB.Util.XP = JB.Util.XP or {}
+
 local XP_FRAME = {
     WIDTH = 400,
     HEIGHT = 140,
     BG_COLOR = Color(0, 0, 0, 150),
+    ACCENT_COLOR = Color(253, 200, 40, 255),
 }
 
 local gradient = surface.GetTextureID("VGUI/gradient_down")
@@ -49,41 +52,8 @@ local function Ease(t, power)
     return 1 - math.pow(1 - t, power)
 end
 
-local function PayoutActive()
-    return payout and payout.IsActive and payout.IsActive() == true
-end
-
-local function GetFrameColor()
-    if PAYOUT_COLOR and PAYOUT_COLOR[1] then
-        local color = PAYOUT_COLOR[1]
-        local alpha = 150
-
-        if Scoreboard and Scoreboard.Customization and Scoreboard.Customization.ColorTabInnerActive then
-            alpha = Scoreboard.Customization.ColorTabInnerActive.a
-        end
-
-        return Color(color.r, color.g, color.b, alpha)
-    end
-
-    if Scoreboard and Scoreboard.Customization and Scoreboard.Customization.ColorTabInnerActive then
-        local color = Scoreboard.Customization.ColorTabInnerActive
-        return Color(color.r, color.g, color.b, color.a)
-    end
-
-    return Color(XP_FRAME.BG_COLOR.r, XP_FRAME.BG_COLOR.g, XP_FRAME.BG_COLOR.b, XP_FRAME.BG_COLOR.a)
-end
-
 local function GetAccentColor(alpha)
-    local color = nil
-
-    if PAYOUT_COLOR and PAYOUT_COLOR[2] then
-        color = PAYOUT_COLOR[2]
-    elseif Scoreboard and Scoreboard.Customization and Scoreboard.Customization.ColorTabHighlight then
-        color = Scoreboard.Customization.ColorTabHighlight
-    else
-        color = Color(253, 200, 40, 255)
-    end
-
+    local color = XP_FRAME.ACCENT_COLOR
     return Color(color.r, color.g, color.b, alpha == nil and color.a or alpha)
 end
 
@@ -116,7 +86,7 @@ end
 local function GetAnimatedTotal(state)
     if not state then return nil end
 
-    local now = state.pausedAt or CurTime()
+    local now = CurTime()
     local dt = math.max(now - state.start, 0)
     local countDT = Ease(math.Clamp((dt - XP_COUNT_DELAY) / state.countDuration, 0, 1), 3)
 
@@ -141,7 +111,7 @@ function JB.Util.XP:GetDisplayXP()
 end
 
 local function StartNext()
-    if active or #queue <= 0 or PayoutActive() then return end
+    if active or #queue <= 0 then return end
     if (queue[1].readyAt or 0) > CurTime() then return end
 
     local payload = table.remove(queue, 1)
@@ -218,7 +188,7 @@ local function DrawXP()
     local x = 0
     local y = ScrH() - frameHeight
     local brt = 255 * (1 - alpha)
-    local color = GetFrameColor()
+    local color = XP_FRAME.BG_COLOR
 
     surface.SetDrawColor(
         math.min(color.r + brt, 255),
@@ -361,23 +331,6 @@ function PANEL:Think()
     self:SetPos(ScrW() - XP_FRAME.WIDTH, 0)
     self:SetSize(XP_FRAME.WIDTH, ScrH())
 
-    if active and PayoutActive() then
-        active.pausedAt = active.pausedAt or CurTime()
-    elseif active and active.pausedAt then
-        local pauseTime = CurTime() - active.pausedAt
-        active.start = active.start + pauseTime
-
-        if active.fadeout then
-            active.fadeout = active.fadeout + pauseTime
-        end
-
-        if active.nextBlip then
-            active.nextBlip = active.nextBlip + pauseTime
-        end
-
-        active.pausedAt = nil
-    end
-
     if not active and #queue > 0 and CurTime() >= nextTry then
         nextTry = CurTime() + 0.05
         StartNext()
@@ -389,7 +342,6 @@ function PANEL:Think()
 end
 
 function PANEL:Paint()
-    if active and active.pausedAt then return end
     DrawXP()
 end
 
@@ -421,35 +373,14 @@ local function AddLevelUpChatLine(leveledPlayer, fallbackName, level)
 
     if IsValid(leveledPlayer) and leveledPlayer:IsPlayer() then
         name = tostring(leveledPlayer:Name() or fallbackName or "Player")
-
-        if GTowerChat and GTowerChat.Color and GTowerChat.Color:GetBool() and leveledPlayer.GetDisplayTextColor then
-            nameColor = leveledPlayer:GetDisplayTextColor()
-        end
+        nameColor = JB:GetTeamColor(leveledPlayer:Team())
     end
 
     local levelText = "Level " .. tostring(math.Clamp(math.floor(tonumber(level) or 1), 1, JB.Util.XP.MaxLevel)) .. "!"
-    local addedToTowerChat = false
-
-    if GTowerChat and not IsValid(GTowerChat.Chat) and CreateGChat then
-        CreateGChat(true)
-    end
-
-    if GTowerChat and IsValid(GTowerChat.Chat) and GTowerChat.Chat.textpanel and GTowerChat.Chat.textpanel.Text then
-        local chatPanel = GTowerChat.Chat
-        local richText = chatPanel.textpanel.Text
-        local filter = chatPanel.GetFilterForType and chatPanel:GetFilterForType("Server") or 0
-        local font = GTowerChat.ChatFont or "ChatVerdana16"
-
-        richText:Add(name, nameColor, font, nil, nil, nil, filter)
-        richText:Add(" reached ", levelUpWhite, font, nil, nil, nil, filter)
-        richText:Add(levelText .. "\n", levelUpGold, font, nil, nil, nil, filter, true)
-        chatPanel.textpanel:InvalidateLayout()
-        addedToTowerChat = true
-    end
 
     if chat and chat.AddText then
         chat.AddText(nameColor, name, levelUpWhite, " reached ", levelUpGold, levelText)
-    elseif not addedToTowerChat then
+    else
         MsgN(name .. " reached " .. levelText)
     end
 end

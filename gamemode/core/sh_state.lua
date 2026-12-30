@@ -250,6 +250,7 @@ function JB:NewRound(rounds_passed)
 end
 
 function JB:EndRound(winner)
+    JB.ThisRound.Winner = winner
     if JB.ThisRound.IsSpecialRound then resetSpecial() end
     if SERVER then
         JB:StopBackgroundMusic()
