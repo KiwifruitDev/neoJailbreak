@@ -354,7 +354,11 @@ local drawTimer = function()
     setDrawColor(JB.Color.white)
     setMaterial(matRound)
     drawTexturedRect(scrW - 16 - 128, y + 72, 128, 64)
-    drawSimpleShadowText(tostring(JB.RoundsPassed) .. "/" .. tostring(JB.Config.roundsPerMap), "JBNormal", scrW - 16 - 64, y + 104, JB.Color.white, 1, 1)
+    local outOf = ""
+    if tonumber(JB.Config.roundsPerMap) > 0 then
+        outOf = "/" .. tostring(JB.Config.roundsPerMap)
+    end
+    drawSimpleShadowText(tostring(JB.RoundsPassed) .. outOf, "JBNormal", scrW - 16 - 64, y + 104, JB.Color.white, 1, 1)
 end
 
 -- LAST REQUEST
