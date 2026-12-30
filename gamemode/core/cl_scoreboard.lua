@@ -11,15 +11,6 @@
     See LICENSE for copyright attribution and licensing information.
 ]]--
 
--- Support for admin mods below
-FindMetaTable("Player")._jbGetRank = function(self)
-    if ES then -- This server uses ExcLServer
-        return self:ESGetRank():GetPower() > 0 and self:ESGetRank():GetPrettyName() or ""
-    else -- This server uses an unknown admin mod
-        return self:GetUserGroup() or ""
-    end
-end
-
 -- Scoreboard
 local scoreboard
 local matEdge = Material("materials/jailbreak_excl/scoreboard_edge.png")
@@ -89,7 +80,7 @@ vgui.Register("JBScoreboard.PlayerRow", {
     Paint = function(self, w, h)
         if not IsValid(self.Player) then return end
         --rank
-        local rank = self.Player:IsPlayer() and self.Player:_jbGetRank() or ""
+        local rank = self.Player:IsPlayer() and self.Player:GetUserGroup() or ""
         if rank ~= "" then
             local x = 70
             surface.SetFont("JBExtraSmall")
