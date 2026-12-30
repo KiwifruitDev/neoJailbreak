@@ -41,6 +41,11 @@ local function playPlayerDeathMusic(ply)
 end
 
 JB.Gamemode.PlayerInitialSpawn = function(_, ply)
+    if not IsValid(ply) then return end
+    if ply:IsBot() then
+        ply:SetTeam(TEAM_PRISONER)
+        return
+    end
     ply:SetTeam(TEAM_SPECTATOR)
     JB:DebugPrint(ply:Nick() .. " has successfully joined the server.")
     --ply:ConCommand("snd_restart") --if they join the server with the content addon, their sound may not work properly

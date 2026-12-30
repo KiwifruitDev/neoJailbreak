@@ -682,6 +682,8 @@ local function endCutscene(ply)
 end
 
 hook.Add("PlayerInitialSpawn", "JB.Cutscene.InitialSpawn", function(ply)
+    if not IsValid(ply) then return end
+    if ply:IsBot() then return end
     ply.JBCutsceneJoinPending = true
     ply:SetTeam(TEAM_SPECTATOR)
     beginCutscene(ply)
