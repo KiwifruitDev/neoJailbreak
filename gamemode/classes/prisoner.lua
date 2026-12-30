@@ -23,7 +23,7 @@ PLAYER.JumpPower = 200
 PLAYER.CanUseFlashlight = false
 PLAYER.MaxHealth = 100
 PLAYER.StartHealth = 100
-PLAYER.StartArmor = 50
+PLAYER.StartArmor = 0
 PLAYER.DropWeaponOnDie = false
 PLAYER.AvoidPlayers = false
 function PLAYER:Spawn()
@@ -65,11 +65,7 @@ local prisonerModels = {
     Model("models/player/Group01/female_06.mdl")
 }
 function PLAYER:SetModel()
-    if self.Player._prisonermodel then --after a rejoin or a map change/server restart, players need to re-equip the pointshop playermodel.
-        self.Player:SetModel(self.Player._prisonermodel)
-    else
-        self.Player:SetModel(string.lower(table.Random(prisonerModels)))
-    end
+    self.Player:SetModel(string.lower(table.Random(prisonerModels)))
 end
 
 player_manager.RegisterClass("player_prisoner", PLAYER, "player_default")

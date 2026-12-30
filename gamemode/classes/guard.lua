@@ -35,14 +35,6 @@ end
 --local randomGuardPrimary = {"weapon_jb_ak47", "weapon_jb_aug", "weapon_jb_galil", "weapon_jb_m4a1", "weapon_jb_mac10", "weapon_jb_mp5navy", "weapon_jb_p90", "weapon_jb_scout", "weapon_jb_sg552", "weapon_jb_ump"}
 function PLAYER:Loadout()
     self.Player:Give("weapon_jb_fists")
-    local guardWeapon = self.Player:GetNWString("guardweapon")
-    if guardWeapon ~= "" then
-        self.Player:Give(guardWeapon)
-        local ammoType = self.Player:GetNWString("guardammotype")
-        if ammoType ~= "" then
-            self.Player:GiveAmmo(self.Player:GetNWInt("guardammo"), ammoType, true)
-        end
-    end
 
     --self.Player:Give(table.Random(randomGuardSidearms))
     --self.Player:Give(table.Random(randomGuardPrimary))
@@ -56,11 +48,7 @@ end
 
 util.PrecacheModel("models/player/police.mdl")
 function PLAYER:SetModel()
-    if self.Player._guardmodel then --after a rejoin or a map change/server restart, players need to re-equip the pointshop playermodel.
-        self.Player:SetModel(self.Player._guardmodel)
-    else
-        self.Player:SetModel("models/player/police.mdl")
-    end
+    self.Player:SetModel("models/player/police.mdl")
 end
 
 player_manager.RegisterClass("player_guard", PLAYER, "player_default")
