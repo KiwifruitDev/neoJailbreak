@@ -187,6 +187,8 @@ LR:SetSetupCallback(function(prisoner, guard)
     return false -- don't halt setup
 end)
 
+LR:SetParticipationXP(50)
+LR:SetWinningXP(100)
 LR:SetIcon(Material("icon16/rosette.png"))
 local id = LR()
 if SERVER then

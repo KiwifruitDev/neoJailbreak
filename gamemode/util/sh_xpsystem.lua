@@ -11,11 +11,26 @@
     See LICENSE for copyright attribution and licensing information.
 ]]--
 
+-- This XP system was written by muffin :3 for Source Karts: Deluxe
+-- They gave me permision to include it as a neoJailbreak component
+-- ^ Ask for permission before using in any other projects ^
+-- https://www.ashiibox.space/
+
 JB.Util.XP = JB.Util.XP or {}
 
 JB.Util.XP.MaxLevel = 500
-JB.Util.XP.XP_NW = "jb_xp"
-JB.Util.XP.LEVEL_NW = "jb_xp_level"
+JB.Util.XP.Types = {
+    GUARD = "guard",
+    PRISONER = "prisoner",
+}
+JB.Util.XP.XP_NW = {
+    guard = "jb_xp_guard",
+    prisoner = "jb_xp_prisoner",
+}
+JB.Util.XP.LEVEL_NW = {
+    guard = "jb_xp_level_guard",
+    prisoner = "jb_xp_level_prisoner",
+}
 
 local function NormalizeLevel(level)
     return math.Clamp(math.floor(tonumber(level) or 1), 1, JB.Util.XP.MaxLevel)
@@ -107,27 +122,55 @@ function JB.Util.XP:GetLevelProgress(xp)
    }
 end
 
+function JB.Util.XP:IsValidType(xpType)
+    return xpType == self.Types.GUARD or xpType == self.Types.PRISONER
+end
+
+function JB.Util.XP:GetTeamType(teamID)
+    if teamID == TEAM_GUARD then return self.Types.GUARD end
+    if teamID == TEAM_PRISONER then return self.Types.PRISONER end
+    return nil
+end
+
+function JB.Util.XP:GetDefaultType(ply)
+    if IsValid(ply) then
+        local teamType = self:GetTeamType(ply:Team())
+        if teamType then return teamType end
+    end
+
+    return self.Types.PRISONER
+end
+
+function JB.Util.XP:NormalizeType(xpType, ply)
+    if self:IsValidType(xpType) then return xpType end
+    return self:GetDefaultType(ply)
+end
+
 local meta = FindMetaTable("Player")
 if not meta then return end
 
-function meta:GetXP()
-    if SERVER and self._XP ~= nil then
-        return self._XP
+function meta:GetXP(xpType)
+    xpType = JB.Util.XP:NormalizeType(xpType, self)
+
+    if SERVER and istable(self._XP) then
+        return self._XP[ xpType ] or 0
     end
 
-    return self:GetNWInt(JB.Util.XP.XP_NW, 0) or 0
+    return self:GetNWInt(JB.Util.XP.XP_NW[ xpType ], 0) or 0
 end
 
-function meta:GetXPLevel()
-    if SERVER and self._XPLevel ~= nil then
-        return self._XPLevel
+function meta:GetXPLevel(xpType)
+    xpType = JB.Util.XP:NormalizeType(xpType, self)
+
+    if SERVER and istable(self._XPLevel) then
+        return self._XPLevel[ xpType ] or 1
     end
 
-    return self:GetNWInt(JB.Util.XP.LEVEL_NW, 1) or 1
+    return self:GetNWInt(JB.Util.XP.LEVEL_NW[ xpType ], 1) or 1
 end
 
-function meta:GetXPProgress()
-    return JB.Util.XP:GetLevelProgress(self:GetXP())
+function meta:GetXPProgress(xpType)
+    return JB.Util.XP:GetLevelProgress(self:GetXP(xpType))
 end
 
 if SERVER then

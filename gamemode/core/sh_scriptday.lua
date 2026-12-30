@@ -6,6 +6,7 @@ function JB:RegisterScriptday(id, definition)
     assert(isstring(definition.Name) and definition.Name ~= "", "Scriptday must have a name")
     assert(isstring(definition.Description), "Scriptday must have a description")
     assert(isstring(definition.Icon) and definition.Icon ~= "", "Scriptday must have an icon")
+    assert(definition.XP == nil or isnumber(definition.XP), "Scriptday XP must be a number")
     assert(not self.Scriptdays[id], "Duplicate Scriptday ID: " .. id)
 
     definition.ID = id

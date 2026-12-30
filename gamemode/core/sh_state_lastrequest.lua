@@ -20,6 +20,8 @@ AccessorFunc(LR, "icon", "Icon")
 AccessorFunc(LR, "id", "ID", FORCE_STRING)
 AccessorFunc(LR, "canPickupWeapons", "CanPickupWeapons", FORCE_BOOL)
 AccessorFunc(LR, "canDropWeapons", "CanDropWeapons", FORCE_BOOL)
+AccessorFunc(LR, "participationXP", "ParticipationXP")
+AccessorFunc(LR, "winningXP", "WinningXP")
 function JB.CLASS_LR()
     local tab = {}
     setmetatable(tab, LR)
@@ -31,6 +33,8 @@ function JB.CLASS_LR()
     tab:SetIcon(Material("icon16/bug.png"))
     tab:SetCanPickupWeapons(false)
     tab:SetCanDropWeapons(false)
+    tab:SetParticipationXP(0)
+    tab:SetWinningXP(0)
     return tab
 end
 

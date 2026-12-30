@@ -30,5 +30,7 @@ LR:SetStartCallback(function(prisoner, guard)
     JB.Util.iterate{prisoner, guard}:GiveAmmo(1000, "SMG1"):GiveAmmo(1000, "pistol"):Give(randomSelect.primary):Give(randomSelect.secondary):Give("weapon_jb_fists")
 end)
 
+LR:SetParticipationXP(50)
+LR:SetWinningXP(100)
 LR:SetIcon(Material("icon16/bomb.png"))
 LR()

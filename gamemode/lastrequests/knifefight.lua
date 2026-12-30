@@ -24,5 +24,7 @@ LR:SetStartCallback(function(prisoner, guard)
     end
 end)
 
+LR:SetParticipationXP(50)
+LR:SetWinningXP(100)
 LR:SetIcon(Material("icon16/flag_blue.png"))
 LR()

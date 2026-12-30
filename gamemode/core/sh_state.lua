@@ -438,6 +438,11 @@ JB._IndexCallback.LastRequest = {
         JB.TRANSMITTER:SetJBLastRequestPrisoner(tab.prisoner)
         JB.TRANSMITTER:SetJBLastRequestGuard(tab.guard)
         JB.TRANSMITTER:SetJBLastRequestPicked(tab.type)
+        JB.ThisRound.LastRequest = {
+            type = tab.type,
+            prisoner = tab.prisoner,
+            guard = tab.guard,
+       }
         chainState(STATE_LASTREQUEST, 180, function() JB:EndRound() end)
         JB.RoundStartTime = CurTime()
         JB:BroadcastNotification(tab.prisoner:Nick() .. " requested a " .. JB.LastRequestTypes[tab.type]:GetName(), {tab.prisoner, tab.guard})

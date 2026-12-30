@@ -24,6 +24,8 @@ LR:SetStartCallback(function(prisoner, guard)
     end
 end)
 
+LR:SetParticipationXP(50)
+LR:SetWinningXP(100)
 LR:SetIcon(Material("icon16/flag_red.png"))
 local this = LR()
 hook.Add("PlayerBindPress", "JB.PlayerBindPress.LR.NoScopeBattle", function(pl, bind)

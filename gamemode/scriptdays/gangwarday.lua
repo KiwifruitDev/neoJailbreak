@@ -19,6 +19,7 @@ JB:RegisterScriptday("GangWarDay", {
     Name = "Gang War Day",
     Description = "Prisoners and guards are now the Bloods and Crips. Each team will have Mac 10s, USPs, and knives to fight each other with.",
     Icon = "icon16/gun.png",
+    XP = 100,
     Start = function()
         JB:BroadcastNotification("The warden has initiated Gang War Day!")
         JB:PlayBackgroundMusic("gangwarday")
