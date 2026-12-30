@@ -82,10 +82,10 @@ local function fireSelectionBullet(owner)
             end
 
             if IsValid(trace.Entity) and trace.Entity:IsPlayer() then
-                return { effects = false, damage = false }
+                return {effects = false, damage = false}
             end
 
-            return { damage = false }
+            return {damage = false}
         end
     })
 end
