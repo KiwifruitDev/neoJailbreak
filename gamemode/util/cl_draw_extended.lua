@@ -21,6 +21,7 @@ local setTextColor = surface.SetTextColor
 local setFont = surface.SetFont
 local drawText = surface.DrawText
 local ceil = math.ceil
+
 -- actual function
 function JB.Util.drawSimpleShadowText(text, font, x, y, color, xalign, yalign, passes)
     if not font or not x or not y or not color or not xalign or not yalign then return end
@@ -41,8 +42,8 @@ function JB.Util.drawSimpleShadowText(text, font, x, y, color, xalign, yalign, p
     end
 
     setTextColor(0, 0, 0, color.a)
-    for _ = 1, passes do
-        setTextPos(ceil(x), ceil(y))
+    for i = 1, passes do
+        setTextPos(ceil(x) + i, ceil(y) + i)
         drawText(text)
     end
 

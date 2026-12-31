@@ -414,10 +414,8 @@ hook.Add("HUDPaint", "JB.Cutscene.Curtain", function()
         surface.DrawRect(0, 0, ScrW(), ScrH())
     end
     local headerY = ScrH() / 2 - (ScrH() - 200) / 2 + 28
-    draw.SimpleText(GetHostName(), "JBExtraExtraLarge", ScrW() / 2 + 2, headerY + 2, Color(0, 0, 0, 220), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-    draw.SimpleText(GetHostName(), "JBExtraExtraLarge", ScrW() / 2, headerY, JB.Color.white, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-    draw.SimpleText("Jail Break gamemode by Excl", "JBNormal", ScrW() / 2 + 1, headerY + 39, Color(0, 0, 0, 220), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-    draw.SimpleText("Jail Break gamemode by Excl", "JBNormal", ScrW() / 2, headerY + 37, JB.Color.white, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+    JB.Util.drawSimpleShadowText(GetHostName(), "JBExtraExtraLarge", ScrW() / 2, headerY, JB.Color.white, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+    JB.Util.drawSimpleShadowText("Jail Break gamemode by Excl", "JBNormal", ScrW() / 2, headerY + 37, JB.Color.white, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 end)
 
 hook.Add("CreateMove", "JB.Cutscene.LockControls", function(command)
